@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-iscsi"
-version = "0.1.0"
+version = "0.1.1"
 description = "Document iSCSI multipath (MPIO) storage in NetBox"
 readme = "README.md"
 requires-python = ">=3.12"

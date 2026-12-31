@@ -175,6 +175,10 @@ def get_checks(lun, hosts):
     return checks
 
 
+def port_key(ports):
+    return 'e' + '-'.join(str(p.pk) for p in ports) if ports else ''
+
+
 def serialize(lun, hosts, machines):
     """
     Plain data for the path diagram (static/netbox_iscsi/paths.js).
@@ -195,7 +199,9 @@ def serialize(lun, hosts, machines):
                 'speed': link_speed(*p['nics'], *p['ports']),
                 't_speed': link_speed(*p['t_nics'], *p['t_ports']),
                 'port': ' + '.join(x.name for x in p['ports']),
+                'port_key': port_key(p['ports']),
                 't_port': ' + '.join(x.name for x in p['t_ports']),
+                't_port_key': port_key(p['t_ports']),
                 'switches': [{'key': f's{s.pk}', 'name': s.name} for s in path_switches(p)],
                 'portal': str(p['portal']),
                 'portal_key': f'p{p["portal"].pk}',
@@ -215,7 +221,7 @@ def serialize(lun, hosts, machines):
             'no_cable': _('No cable'),
             'reset': _('Restore all'),
             'all_ok': _('Every host has all its paths'),
-            'hint': _('Click a network card, a switch, a portal or the target to simulate its failure.'),
+            'hint': _('Click a network card, a switch or one of its ports, a portal or the target to simulate its failure.'),
             'none': _('No path left'),
             'none_detail': _('Virtual machines losing their disks: {n}'),
             'host_lost': _('Cut off from the LUN: {names}'),

@@ -20,11 +20,16 @@
     const node = el('button', className + (down.has(key) ? ' down' : ''), ...children);
     node.setAttribute('aria-pressed', down.has(key));
     node.dataset.key = key;
-    node.onclick = () => { down.has(key) ? down.delete(key) : down.add(key); draw(key); };
+    node.onclick = () => {
+      // The same port can show on several rows: keep the focus on the one that was clicked
+      const position = [...root.querySelectorAll(`[data-key="${key}"]`)].indexOf(node);
+      down.has(key) ? down.delete(key) : down.add(key);
+      draw(key, position);
+    };
     return node;
   };
   const note = (key, label) => el('small', '', down.has(key) ? text.down : label);
-  const alive = (row) => ![row.nic_key, row.portal_key, 'target', ...row.switches.map((s) => s.key)].some((k) => down.has(k));
+  const alive = (row) => ![row.nic_key, row.port_key, row.t_port_key, row.portal_key, 'target', ...row.switches.map((s) => s.key)].some((k) => down.has(k));
 
   function wires(rows, label) {
     return el('div', 'iscsi-wires', ...rows.map((row) => {
@@ -51,6 +56,8 @@
     return box;
   }
 
+  const port = (key, name) => (key ? toggle(key, 'iscsi-port', name) : el('span', '', '–'));
+
   function switchBox(host) {
     const all = new Map(host.rows.flatMap((r) => r.switches.map((s) => [s.key, s.name])));
     const single = all.size === 1 && host.rows.every((r) => r.switches.length === 1);
@@ -59,7 +66,7 @@
     const head = single ? toggle(key, 'iscsi-head', el('strong', '', name), note(key, paths))
       : el('div', 'iscsi-head', el('strong', '', text.switches), el('small', 'text-secondary', paths));
     return el('div', 'iscsi-box iscsi-switch', head, ...host.rows.map((r) => el('div', 'iscsi-row iscsi-ports',
-      ...(r.switches.length ? [el('span', '', r.port || '–'), ...(single ? [] : r.switches.map((s) => toggle(s.key, '', s.name))), el('span', '', r.t_port || '–')]
+      ...(r.switches.length ? [port(r.port_key, r.port), ...(single ? [] : r.switches.map((s) => toggle(s.key, '', s.name))), port(r.t_port_key, r.t_port)]
         : [el('span', 'text-secondary', text.no_cable)]))));
   }
 
@@ -86,7 +93,7 @@
     return box;
   }
 
-  function draw(focus) {
+  function draw(focus, position = 0) {
     const scroll = root.querySelector('.iscsi-scroll')?.scrollLeft || 0;
     const host = data.hosts[current];
     const counts = data.hosts.map((h) => h.rows.filter(alive).length);
@@ -103,7 +110,7 @@
       : el('div', 'text-secondary', text.empty);
     root.replaceChildren(picker, el('div', 'iscsi-scroll', diagram), result(counts));
     root.querySelector('.iscsi-scroll').scrollLeft = scroll;
-    if (focus) root.querySelector(`[data-key="${focus}"]`)?.focus({ preventScroll: true });
+    if (focus) root.querySelectorAll(`[data-key="${focus}"]`)[position]?.focus({ preventScroll: true });
   }
   draw();
 })();

@@ -84,7 +84,11 @@ class TopologyTest(PluginTestCase):
         )
         self.assertEqual(self.checks(), {'Single switch': 'info', 'Network cards': 'ok', 'VLAN': 'ok', 'MTU': 'ok'})
         data = serialize(self.lun, [host], 1)
-        self.assertEqual(data['hosts'][0]['rows'][0]['speed'], '1 Gbit/s')
+        row = data['hosts'][0]['rows'][0]
+        self.assertEqual(row['speed'], '1 Gbit/s')
+        self.assertEqual(
+            (row['port_key'], row['t_port_key']), (f'e{self.host_ports[0].pk}', f'e{self.array_ports[0].pk}'),
+        )
 
     def test_vlan_not_allowed_on_switch_port(self):
         self.host_ports[0].tagged_vlans.clear()

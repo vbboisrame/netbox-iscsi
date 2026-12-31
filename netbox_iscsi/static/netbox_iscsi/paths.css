@@ -17,7 +17,8 @@
 .iscsi-paths .iscsi-nic button { width: 104px; border-width: 0 1px 0 0; overflow-wrap: anywhere; } .iscsi-nic > div { flex: 1; }
 .iscsi-row { display: flex; flex-direction: column; justify-content: center; height: var(--row); padding: 0 16px; }
 .iscsi-ports { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: space-between; column-gap: 8px; }
-.iscsi-paths .iscsi-ports button { padding: 0 6px; border-radius: 4px; font-size: 13px; }
+.iscsi-paths .iscsi-ports button { min-height: 32px; padding: 0 10px; border-radius: 6px; font-size: 13px; background: var(--soft); }
+.iscsi-paths .iscsi-ports button.down { background: var(--down-bg); text-decoration: line-through; }
 .iscsi-paths button.iscsi-row { width: 100%; border: 0; text-align: left; }
 .iscsi-wires { flex: 1 1 145px; min-width: 145px; padding-top: 57px; }
 .iscsi-wire { height: var(--row); padding-top: 7px; text-align: center; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--c); }

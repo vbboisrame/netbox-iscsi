@@ -16,8 +16,8 @@ msgstr "Attributs"
 msgid "Checks"
 msgstr "Contrôles"
 
-msgid "Click a network card, a switch, a portal or the target to simulate its failure."
-msgstr "Clique sur une carte, un switch, un portail ou la cible pour simuler sa panne."
+msgid "Click a network card, a switch or one of its ports, a portal or the target to simulate its failure."
+msgstr "Clique sur une carte, un switch ou un de ses ports, un portail ou la cible pour simuler sa panne."
 
 msgid "Cluster"
 msgstr "Cluster"
