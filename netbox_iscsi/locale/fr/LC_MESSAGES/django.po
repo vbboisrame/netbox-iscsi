@@ -1,0 +1,298 @@
+msgid ""
+msgstr ""
+"Content-Type: text/plain; charset=UTF-8\n"
+"Language: fr\n"
+
+msgid "Add"
+msgstr "Ajouter"
+
+#, python-brace-format
+msgid "All {count} paths go through {name}."
+msgstr "Les {count} chemins passent par {name}."
+
+msgid "Attributes"
+msgstr "Attributs"
+
+msgid "Checks"
+msgstr "Contrôles"
+
+msgid "Click a network card, a switch, a portal or the target to simulate its failure."
+msgstr "Clique sur une carte, un switch, un portail ou la cible pour simuler sa panne."
+
+msgid "Cluster"
+msgstr "Cluster"
+
+msgid "Content"
+msgstr "Contenu"
+
+#, python-brace-format
+msgid "Cut off from the LUN: {names}"
+msgstr "Coupé du LUN : {names}"
+
+msgid "Datastore"
+msgstr "Datastore"
+
+msgid "Datastores"
+msgstr "Datastores"
+
+msgid "Device"
+msgstr "Équipement"
+
+msgid "Disks without a datastore:"
+msgstr "Disques sans datastore :"
+
+msgid "Down"
+msgstr "En panne"
+
+msgid "Each host uses at least two."
+msgstr "Au moins deux par nœud."
+
+msgid "Enter a valid iSCSI name (iqn., eui. or naa.)."
+msgstr "Entre un nom iSCSI valide (iqn., eui. ou naa.)."
+
+msgid "Every host has all its paths"
+msgstr "Chaque nœud a tous ses chemins"
+
+msgid "Host"
+msgstr "Hôte"
+
+msgid "Hosts reaching this LUN"
+msgstr "Nœuds qui atteignent ce LUN"
+
+msgid "IP address"
+msgstr "adresse IP"
+
+msgid "Import"
+msgstr "Importer"
+
+msgid "Initiator"
+msgstr "Initiateur"
+
+msgid "Initiator (ID)"
+msgstr "Initiateur (ID)"
+
+msgid "Initiators"
+msgstr "Initiateurs"
+
+msgid "Interface"
+msgstr "Interface"
+
+msgid "LUN (ID)"
+msgstr "LUN (ID)"
+
+msgid "LUN names separated by commas, in double quotes"
+msgstr "Noms des LUN séparés par des virgules, entre guillemets doubles"
+
+msgid "MTU mismatch"
+msgstr "MTU incohérent"
+
+msgid "Missing cable"
+msgstr "Câble manquant"
+
+msgid "Name"
+msgstr "Nom"
+
+msgid "Network"
+msgstr "Réseau"
+
+msgid "Network cards"
+msgstr "Cartes réseau"
+
+msgid "No cable"
+msgstr "Pas de câble"
+
+msgid "No initiator has access to this LUN yet."
+msgstr "Aucun initiateur n’a encore accès à ce LUN."
+
+msgid "No initiator reaches this LUN."
+msgstr "Aucun initiateur n’atteint ce LUN."
+
+msgid "No path"
+msgstr "Aucun chemin"
+
+msgid "No path found for this host."
+msgstr "Aucun chemin trouvé pour cet hôte."
+
+msgid "No path left"
+msgstr "Plus aucun chemin"
+
+msgid "No switch carries all the paths."
+msgstr "Aucun switch ne porte tous les chemins."
+
+msgid "No virtual machine is cut off"
+msgstr "Aucune machine virtuelle coupée"
+
+msgid "Not documented on every path."
+msgstr "Non renseigné sur tous les chemins."
+
+msgid "Note"
+msgstr "À savoir"
+
+msgid "OK"
+msgstr "Conforme"
+
+msgid "Other"
+msgstr "Autre"
+
+msgid "Paths"
+msgstr "Chemins"
+
+msgid "Paths to this LUN"
+msgstr "Chemins vers ce LUN"
+
+#, python-brace-format
+msgid "Paths: {n}"
+msgstr "Chemins : {n}"
+
+msgid "Port"
+msgstr "Port"
+
+msgid "Portal"
+msgstr "Portail"
+
+msgid "Portal without a path"
+msgstr "Portail sans chemin"
+
+msgid "Portals"
+msgstr "Portails"
+
+msgid "Problem"
+msgstr "Problème"
+
+msgid "Restore all"
+msgstr "Tout rétablir"
+
+msgid "Same at both ends and allowed on the switch ports."
+msgstr "Identique aux deux bouts et autorisé sur les ports du switch."
+
+msgid "Select either a device or a virtual machine."
+msgstr "Choisis un équipement ou une machine virtuelle, pas les deux."
+
+msgid "Single network card"
+msgstr "Une seule carte réseau"
+
+msgid "Single switch"
+msgstr "Un seul switch"
+
+msgid "Size"
+msgstr "Taille"
+
+#, python-brace-format
+msgid "Size ({unit})"
+msgstr "Taille ({unit})"
+
+#, python-brace-format
+msgid "Some of these disks already are on another datastore: {names}"
+msgstr "Certains de ces disques sont déjà sur un autre datastore : {names}"
+
+msgid "Storage"
+msgstr "Stockage"
+
+msgid "Switches"
+msgstr "Switchs"
+
+msgid "Target"
+msgstr "Cible"
+
+msgid "Target (ID)"
+msgstr "Cible (ID)"
+
+msgid "Targets"
+msgstr "Cibles"
+
+msgid "Their virtual machines have to move to another host."
+msgstr "Ses machines virtuelles doivent passer sur un autre nœud."
+
+msgid "This IP address is not assigned to the host of the target."
+msgstr "Cette adresse IP n’est pas affectée à l’hôte de la cible."
+
+msgid "Type"
+msgstr "Type"
+
+msgid "VLAN mismatch"
+msgstr "VLAN incohérent"
+
+msgid "Virtual disks"
+msgstr "Disques virtuels"
+
+msgid "Virtual interfaces only."
+msgstr "Interfaces virtuelles seulement."
+
+msgid "Virtual machine"
+msgstr "Machine virtuelle"
+
+#, python-brace-format
+msgid "Virtual machines losing their disks: {n}"
+msgstr "Machines virtuelles qui perdent leurs disques : {n}"
+
+msgid "With its mask, for example 192.0.2.10/24"
+msgstr "Avec son masque, par exemple 192.0.2.10/24"
+
+msgid "cluster"
+msgstr "cluster"
+
+msgid "datastore"
+msgstr "datastore"
+
+msgid "datastores"
+msgstr "datastores"
+
+msgid "device"
+msgstr "équipement"
+
+msgid "iSCSI storage"
+msgstr "Stockage iSCSI"
+
+msgid "initiator"
+msgstr "initiateur"
+
+msgid "initiators"
+msgstr "initiateurs"
+
+msgid "name"
+msgstr "nom"
+
+msgid "number"
+msgstr "numéro"
+
+msgid "port"
+msgstr "port"
+
+msgid "portal"
+msgstr "portail"
+
+msgid "portals"
+msgstr "portails"
+
+msgid "size"
+msgstr "taille"
+
+msgid "target"
+msgstr "cible"
+
+msgid "targets"
+msgstr "cibles"
+
+msgid "type"
+msgstr "type"
+
+msgid "virtual disks"
+msgstr "disques virtuels"
+
+msgid "virtual machine"
+msgstr "machine virtuelle"
+
+#, python-brace-format
+msgid "{host} has no address facing {portals}."
+msgstr "{host} n’a pas d’adresse en face de {portals}."
+
+#, python-brace-format
+msgid "{mtu} from end to end."
+msgstr "{mtu} de bout en bout."
+
+#, python-brace-format
+msgid "{name}: {n} of {total} paths left"
+msgstr "{name} : {n}/{total} chemins"
+
+msgid "Number"
+msgstr "Numéro"

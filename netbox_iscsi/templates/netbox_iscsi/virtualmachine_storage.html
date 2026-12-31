@@ -1,0 +1,60 @@
+{% extends 'generic/object.html' %}
+{% load i18n helpers %}
+
+{% block content %}
+{% for chain in chains %}
+  <div class="card mb-3">
+    <h2 class="card-header">{{ chain.datastore|linkify }}</h2>
+    <div class="card-body d-flex flex-wrap align-items-center gap-3">
+      <div class="flex-fill border rounded p-3">
+        <div class="text-secondary">{% trans "Virtual disks" %}</div>
+        <strong>{% for disk in chain.disks %}{{ disk|linkify:"name" }}{% if not forloop.last %}, {% endif %}{% endfor %}</strong>
+        <div>{{ chain.size|humanize_disk_capacity }}</div>
+      </div>
+      <i class="mdi mdi-chevron-right fs-1 text-secondary" aria-hidden="true"></i>
+      <div class="flex-fill border rounded p-3">
+        <div class="text-secondary">{% trans "Datastore" %}</div>
+        <strong>{{ chain.datastore|linkify }}</strong>
+        <div>{{ chain.datastore.get_type_display }}</div>
+      </div>
+      {% if chain.datastore.lun %}
+        <i class="mdi mdi-chevron-right fs-1 text-secondary" aria-hidden="true"></i>
+        <div class="flex-fill border rounded p-3">
+          <div class="text-secondary">LUN</div>
+          <strong>{{ chain.datastore.lun|linkify }}</strong>
+          <div>{{ chain.datastore.lun.size|humanize_disk_capacity|placeholder }}</div>
+        </div>
+        <i class="mdi mdi-chevron-right fs-1 text-secondary" aria-hidden="true"></i>
+        <div class="flex-fill border rounded p-3">
+          <div class="text-secondary">{% trans "Target" %}</div>
+          <strong>{{ chain.datastore.lun.target.host|linkify }}</strong>
+          <div>{% trans "Portals" %}: {{ chain.portals }}</div>
+        </div>
+      {% endif %}
+    </div>
+    {% if chain.hosts %}
+      <div class="table-responsive">
+        <table class="table table-hover mb-0">
+          <thead><tr>
+            <th>{% trans "Hosts reaching this LUN" %}</th><th>{% trans "Paths" %}</th>
+            <th>{% trans "Network cards" %}</th><th>{% trans "Switches" %}</th>
+          </tr></thead>
+          <tbody>
+            {% for host in chain.hosts %}
+              <tr>
+                <td>{{ host.initiator|linkify }}</td><td>{{ host.count }}</td>
+                <td>{{ host.nics|join:", "|placeholder }}</td><td>{{ host.switches|join:", "|placeholder }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}
+{% if unplaced %}
+  <div class="alert alert-info">
+    {% trans "Disks without a datastore:" %} {% for disk in unplaced %}{{ disk.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+  </div>
+{% endif %}
+{% endblock %}

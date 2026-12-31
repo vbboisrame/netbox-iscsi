@@ -1,0 +1,29 @@
+.iscsi-paths { --row: 60px; --c0: #2566a8; --c1: #a8620c; --c2: #6a55ad; --c3: #1f7a72; --c4: #a23b6c; --c5: #5d6b1e; --down: #a93327; --down-bg: #fbeae7; --soft: rgba(110, 125, 145, .1); }
+[data-bs-theme=dark] .iscsi-paths { --c0: #7fb0e0; --c1: #dba566; --c2: #b0a0e2; --c3: #78c2b8; --c4: #e09ab9; --c5: #b9c777; --down: #e79a8d; --down-bg: #3d2a2a; }
+.iscsi-paths button { font: inherit; color: inherit; background: none; border: 1px solid var(--tblr-border-color); cursor: pointer; }
+.iscsi-paths button:focus-visible { outline: 2px solid var(--tblr-primary); outline-offset: -2px; }
+.iscsi-paths small { display: block; font-size: 13px; }
+.iscsi-hosts { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px 20px; }
+.iscsi-hosts button { min-height: 40px; padding: 0 14px; border-radius: 6px; }
+.iscsi-hosts button[aria-pressed=true] { border-color: var(--tblr-primary); background: var(--soft); }
+.iscsi-hosts b { margin-left: 6px; }
+.iscsi-scroll { overflow-x: auto; padding: 8px 20px 20px; }
+.iscsi-diagram { display: flex; min-width: 1060px; }
+.iscsi-box { flex: 0 0 auto; border: 1px solid var(--tblr-border-color); border-radius: 8px; overflow: hidden; }
+.iscsi-host { width: 300px; } .iscsi-switch { width: 240px; } .iscsi-target { width: 230px; }
+.iscsi-paths .iscsi-head { display: block; width: 100%; height: 56px; padding: 7px 16px; border: 0; border-bottom: 1px solid var(--tblr-border-color); text-align: left; }
+.iscsi-paths button.iscsi-head, .iscsi-paths .iscsi-nic button { background: var(--soft); }
+.iscsi-nic { display: flex; border-bottom: 1px solid var(--tblr-border-color); } .iscsi-nic:last-child { border-bottom: 0; }
+.iscsi-paths .iscsi-nic button { width: 104px; border-width: 0 1px 0 0; overflow-wrap: anywhere; } .iscsi-nic > div { flex: 1; }
+.iscsi-row { display: flex; flex-direction: column; justify-content: center; height: var(--row); padding: 0 16px; }
+.iscsi-ports { flex-direction: row; flex-wrap: wrap; align-content: center; justify-content: space-between; column-gap: 8px; }
+.iscsi-paths .iscsi-ports button { padding: 0 6px; border-radius: 4px; font-size: 13px; }
+.iscsi-paths button.iscsi-row { width: 100%; border: 0; text-align: left; }
+.iscsi-wires { flex: 1 1 145px; min-width: 145px; padding-top: 57px; }
+.iscsi-wire { height: var(--row); padding-top: 7px; text-align: center; font-size: 13px; line-height: 20px; white-space: nowrap; color: var(--c); }
+.iscsi-wire::after { content: ''; display: block; margin-top: 1px; border-top: 3px solid var(--c); }
+.iscsi-wire.down { --c: var(--down) !important; } .iscsi-wire.down::after { border-top-style: dashed; }
+.iscsi-paths button.down { color: var(--down); background: var(--down-bg); }
+.iscsi-result { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; justify-content: space-between; min-height: 72px; padding: 12px 20px; border-top: 1px solid var(--tblr-border-color); }
+.iscsi-result.lost { background: var(--down-bg); } .iscsi-result.lost strong { color: var(--down); }
+.iscsi-result button { min-height: 40px; padding: 0 16px; border-radius: 6px; }

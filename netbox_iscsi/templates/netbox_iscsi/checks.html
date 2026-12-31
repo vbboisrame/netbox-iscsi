@@ -1,0 +1,15 @@
+{% load i18n %}
+{% if checks %}
+<div class="card">
+  <h2 class="card-header">{% trans "Checks" %}</h2>
+  <div class="list-group list-group-flush">
+    {% for level, title, detail in checks %}
+      <div class="list-group-item d-flex gap-3">
+        <i class="mdi fs-2 lh-1 {% if level == 'ok' %}mdi-check-circle-outline text-success{% elif level == 'info' %}mdi-information-outline text-warning{% else %}mdi-alert-circle-outline text-danger{% endif %}"
+           role="img" aria-label="{% if level == 'ok' %}{% trans "OK" %}{% elif level == 'info' %}{% trans "Note" %}{% else %}{% trans "Problem" %}{% endif %}"></i>
+        <div>{{ title }}<br><span class="text-secondary">{{ detail }}</span></div>
+      </div>
+    {% endfor %}
+  </div>
+</div>
+{% endif %}

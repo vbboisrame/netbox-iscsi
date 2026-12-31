@@ -1,0 +1,9 @@
+{% load i18n helpers %}
+{% load render_table from django_tables2 %}
+<div class="card">
+  <h2 class="card-header">
+    {% trans "Virtual disks" %}
+    {% if disk_total %}<span class="card-actions text-secondary fs-4">{{ disk_total|humanize_disk_capacity }}</span>{% endif %}
+  </h2>
+  <div class="table-responsive">{% render_table table 'inc/table.html' %}</div>
+</div>
