@@ -1,3 +1,7 @@
+from unittest import skipUnless
+
+from django.apps import apps
+from django.conf import settings
 from django.core.exceptions import ValidationError
 from django.test import TestCase
 from django.urls import reverse
@@ -10,6 +14,7 @@ from users.models import ObjectPermission, User
 from virtualization.models import Cluster, ClusterType, VirtualDisk, VirtualMachine
 
 from ..models import LUN, Datastore, Initiator, Portal, Target
+from ..proxbox import move_disk
 from ..topology import get_checks, get_impact, get_paths, related_luns, serialize
 
 MODELS = {'target': Target, 'portal': Portal, 'lun': LUN, 'initiator': Initiator, 'datastore': Datastore}
@@ -236,10 +241,87 @@ class ValidationTest(PluginTestCase):
             other.check_disks([self.disk])
         self.datastore.check_disks([self.disk])
 
+    def test_disk_follows_proxmox_storage(self):
+        cluster = self.vm.cluster_id
+        fast = Datastore.objects.create(name='fast', cluster=self.vm.cluster, proxmox_storage='fast')
+        move_disk(self.disk, cluster, 'fast')
+        self.assertEqual([*self.disk.iscsi_datastores.all()], [fast])
+        # Same storage name on another cluster, or a storage that no datastore follows
+        move_disk(self.disk, cluster, 'local')
+        self.assertFalse(self.disk.iscsi_datastores.exists())
+        move_disk(self.disk, None, 'fast')
+        self.assertFalse(self.disk.iscsi_datastores.exists())
+
+    def test_datastore_filled_by_hand_is_kept(self):
+        move_disk(self.disk, self.vm.cluster_id, 'local')
+        self.assertEqual([*self.disk.iscsi_datastores.all()], [self.datastore])
+
+    def test_proxmox_storage_validation(self):
+        with self.assertRaises(ValidationError):
+            Datastore(name='x', type='lvm', proxmox_storage='fast').full_clean()
+        Datastore.objects.create(name='fast', cluster=self.vm.cluster, proxmox_storage='fast')
+        with self.assertRaises(ValidationError):
+            Datastore(name='x', type='lvm', cluster=self.vm.cluster, proxmox_storage='fast').full_clean()
+
+
+@skipUnless(apps.is_installed('netbox_proxbox'), 'needs netbox-proxbox')
+class ProxboxTest(PluginTestCase):
+    def setUp(self):
+        self.client.force_login(self.admin)
+        storage = apps.get_model('netbox_proxbox', 'ProxmoxStorage')
+        self.fast, self.local = (storage.objects.create(cluster=self.vm.cluster, name=n) for n in ('fast', 'local'))
+        self.state = apps.get_model('netbox_proxbox', 'ProxboxVirtualDiskSyncState')(virtual_disk=self.disk)
+
+    def set_storage(self, storage):
+        self.state.proxbox_storage = storage
+        self.state.save()
+
+    def test_disk_table_shows_a_local_storage(self):
+        self.set_storage(self.local)
+        self.admin.config.set('tables.VirtualMachineVirtualDiskTable.columns', ['iscsi_proxmox_storage'], commit=True)
+        response = self.client.get(reverse('virtualization:virtualmachine_disks', args=[self.vm.pk]))
+        self.assertContains(response, '>local<')
+
+    def test_synchronization_moves_the_disk(self):
+        fast = Datastore.objects.create(name='fast', cluster=self.vm.cluster, proxmox_storage='fast')
+        self.set_storage(self.fast)
+        self.assertEqual([*self.disk.iscsi_datastores.all()], [fast])
+        self.set_storage(self.local)
+        self.assertFalse(self.disk.iscsi_datastores.exists())
+
+    def test_form_fills_the_datastore(self):
+        self.datastore.virtual_disks.clear()
+        self.set_storage(self.fast)
+        with self.captureOnCommitCallbacks(execute=True):
+            self.client.post(reverse('plugins:netbox_iscsi:datastore_add'), {
+                'name': 'fast', 'type': 'lvm', 'cluster': self.vm.cluster_id, 'proxmox_storage': 'fast',
+            })
+        self.assertEqual([d.name for d in self.disk.iscsi_datastores.all()], ['fast'])
+
 
 class PageTest(PluginTestCase):
     def setUp(self):
         self.client.force_login(self.admin)
+
+    def test_storage_tab_of_a_hybrid_machine(self):
+        VirtualDisk.objects.create(virtual_machine=self.vm, name='scsi-local', size=64)
+        # The expected text is the English one, whatever the default language of the instance is
+        self.client.cookies.load({settings.LANGUAGE_COOKIE_NAME: 'en'})
+        response = self.client.get(reverse('virtualization:virtualmachine_iscsi_storage', args=[self.vm.pk]))
+        self.assertContains(response, 'scsi-local')
+        self.assertContains(response, 'Not on iSCSI', count=1)
+
+    def test_disk_table_columns(self):
+        columns = ['name', 'iscsi_datastore', 'iscsi_lun']
+        for table in ('VirtualMachineVirtualDiskTable', 'VirtualDiskTable'):
+            self.admin.config.set(f'tables.{table}.columns', columns, commit=True)
+        for url in (
+            reverse('virtualization:virtualmachine_disks', args=[self.vm.pk]),
+            reverse('virtualization:virtualdisk_list'),
+        ):
+            response = self.client.get(url)
+            self.assertContains(response, self.datastore.get_absolute_url())
+            self.assertContains(response, self.lun.get_absolute_url())
 
     def test_pages(self):
         for name, model in MODELS.items():

@@ -52,9 +52,30 @@
     {% endif %}
   </div>
 {% endfor %}
-{% if unplaced %}
-  <div class="alert alert-info">
-    {% trans "Disks without a datastore:" %} {% for disk in unplaced %}{{ disk.name }}{% if not forloop.last %}, {% endif %}{% endfor %}
+<div class="card mb-3">
+  <h2 class="card-header">{% trans "Disks of this virtual machine" %}</h2>
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead><tr>
+        <th>{% trans "Disk" %}</th><th>{% trans "Size" %}</th>
+        {% if proxmox %}<th>{% trans "Proxmox storage" %}</th>{% endif %}
+        <th>{% trans "Datastore" %}</th><th>LUN</th>
+      </tr></thead>
+      <tbody>
+        {% for row in disks %}
+          <tr>
+            <td>{{ row.disk|linkify:"name" }}</td>
+            <td>{{ row.disk.size|humanize_disk_capacity|placeholder }}</td>
+            {% if proxmox %}<td>{{ row.proxmox_storage|placeholder }}</td>{% endif %}
+            {% if row.linked %}
+              <td>{{ row.datastore|linkify|placeholder }}</td><td>{{ row.datastore.lun|linkify|placeholder }}</td>
+            {% else %}
+              <td colspan="2"><span class="badge text-bg-secondary">{% trans "Not on iSCSI" %}</span></td>
+            {% endif %}
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
   </div>
-{% endif %}
+</div>
 {% endblock %}

@@ -1,6 +1,6 @@
 from netbox.plugins import PluginConfig
 
-__version__ = '0.2.0'
+__version__ = '0.3.0'
 
 
 class ISCSIConfig(PluginConfig):
@@ -10,6 +10,13 @@ class ISCSIConfig(PluginConfig):
     version = __version__
     base_url = 'iscsi'
     min_version = '4.7.0'
+
+    def ready(self):
+        super().ready()
+        from .columns import register
+        from .proxbox import connect
+        register()
+        connect()
 
 
 config = ISCSIConfig

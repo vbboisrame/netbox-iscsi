@@ -92,7 +92,7 @@ class DatastoreTable(PrimaryModelTable):
 
     class Meta(PrimaryModelTable.Meta):
         model = Datastore
-        fields = ('pk', 'id', 'name', 'type', 'cluster', 'lun', 'disk_count', *COMMON)
+        fields = ('pk', 'id', 'name', 'type', 'cluster', 'lun', 'disk_count', 'proxmox_storage', *COMMON)
         default_columns = ('pk', 'name', 'type', 'cluster', 'lun', 'disk_count')
 
 

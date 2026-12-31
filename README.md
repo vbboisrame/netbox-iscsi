@@ -8,6 +8,7 @@ Paths are not typed in. They are worked out from what NetBox already knows: IP a
 - **Checks**: single switch, single NIC, VLAN or MTU mismatch, missing cable.
 - **Device page**: an *iSCSI impact* tab on hosts, switches and arrays, showing which LUNs, hosts and virtual machines are affected if it restarts or fails.
 - **Virtual machine page**: a *Storage* tab showing which datastore, LUN and target hold its disks.
+- **Virtual disk tables**: *Datastore* and *LUN* columns, to add with *Configure Table*. With Proxbox, a *Proxmox storage* column also names local storages.
 
 ![A LUN reached through two switches, one of them down](https://raw.githubusercontent.com/vbboisrame/netbox-iscsi/main/docs/lun.png)
 
@@ -19,7 +20,7 @@ Available in English and French.
 
 | Plugin | NetBox |
 |---|---|
-| 0.2 | 4.7 (tested with 4.7.6) |
+| 0.2, 0.3 | 4.7 (tested with 4.7.6) |
 
 It needs no other plugin or library.
 
@@ -31,6 +32,12 @@ It needs no other plugin or library.
 4. Create the datastore on its LUN and pick the virtual disks it holds.
 
 Each list can also be imported from CSV.
+
+## With Proxbox (optional)
+
+[netbox-proxbox](https://github.com/emersonfelipesp/netbox-proxbox) brings the virtual machines of a Proxmox cluster into NetBox. If it is installed, a datastore can follow a Proxmox storage: set its cluster and the name of the storage in Proxmox (*Proxmox storage*), for example `san-lvm`. Its virtual disks are then added and removed at each Proxbox synchronization. Datastores without this name stay under your control, unless one of their disks belongs to a storage that another datastore follows.
+
+See [using NetBox iSCSI with Proxbox](https://github.com/vbboisrame/netbox-iscsi/blob/main/docs/proxbox.md) for the setup and what to watch.
 
 ## Related plugin
 

@@ -144,6 +144,10 @@ class Datastore(PluginModel):
     virtual_disks = models.ManyToManyField(
         'virtualization.VirtualDisk', related_name='iscsi_datastores', blank=True, verbose_name=_('virtual disks'),
     )
+    proxmox_storage = models.CharField(
+        _('Proxmox storage'), max_length=255, blank=True,
+        help_text=_('Name of this storage in Proxmox. With the Proxbox plugin, the virtual disks then follow it.'),
+    )
 
     clone_fields = ('type', 'cluster', 'lun')
 
@@ -152,6 +156,11 @@ class Datastore(PluginModel):
         constraints = [
             models.UniqueConstraint(
                 fields=('cluster', 'name'), name='%(app_label)s_%(class)s_unique', nulls_distinct=False,
+            ),
+            models.UniqueConstraint(
+                fields=('cluster', 'proxmox_storage'), condition=~models.Q(proxmox_storage=''),
+                name='%(app_label)s_%(class)s_unique_proxmox_storage',
+                violation_error_message=_('Another datastore of this cluster already uses this Proxmox storage.'),
             ),
         ]
         verbose_name = _('datastore')
@@ -162,6 +171,11 @@ class Datastore(PluginModel):
 
     def get_type_color(self):
         return DatastoreTypeChoices.colors.get(self.type)
+
+    def clean(self):
+        super().clean()
+        if self.proxmox_storage and not self.cluster_id:
+            raise ValidationError({'cluster': _('Select the cluster of this Proxmox storage.')})
 
     def check_disks(self, disks):
         """

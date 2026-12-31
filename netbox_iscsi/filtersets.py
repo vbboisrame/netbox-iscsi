@@ -87,4 +87,4 @@ class DatastoreFilterSet(PluginFilterSet):
 
     class Meta:
         model = Datastore
-        fields = ('id', 'name', 'description')
+        fields = ('id', 'name', 'proxmox_storage', 'description')

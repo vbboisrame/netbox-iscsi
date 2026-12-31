@@ -348,3 +348,24 @@ msgstr "Effet inconnu, des chemins ne sont pas documentés"
 
 msgid "For the hosts marked unknown, check the portals of the target and the IP addresses of the interfaces."
 msgstr "Pour les nœuds marqués « Inconnu », vérifie les portails de la cible et les adresses IP des interfaces."
+
+msgid "Proxmox storage"
+msgstr "Stockage Proxmox"
+
+msgid "Name of this storage in Proxmox. With the Proxbox plugin, the virtual disks then follow it."
+msgstr "Nom de ce stockage dans Proxmox. Avec le plugin Proxbox, les disques virtuels le suivent alors."
+
+msgid "Another datastore of this cluster already uses this Proxmox storage."
+msgstr "Un autre stockage de ce cluster utilise déjà ce stockage Proxmox."
+
+msgid "Select the cluster of this Proxmox storage."
+msgstr "Choisis le cluster de ce stockage Proxmox."
+
+msgid "Disks of this virtual machine"
+msgstr "Disques de cette machine virtuelle"
+
+msgid "Not on iSCSI"
+msgstr "Hors iSCSI"
+
+msgid "Disk"
+msgstr "Disque"

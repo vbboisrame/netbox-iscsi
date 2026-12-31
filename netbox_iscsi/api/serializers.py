@@ -66,7 +66,7 @@ class DatastoreSerializer(PrimaryModelSerializer):
 
     class Meta:
         model = Datastore
-        fields = (*HEAD, 'name', 'type', 'cluster', 'lun', 'virtual_disks', *TAIL)
+        fields = (*HEAD, 'name', 'type', 'cluster', 'lun', 'virtual_disks', 'proxmox_storage', *TAIL)
         brief_fields = (*BRIEF, 'name', 'type')
 
     def validate(self, data):

@@ -100,12 +100,14 @@ class DatastoreForm(PrimaryModelForm):
 
     fieldsets = (
         FieldSet('name', 'type', 'cluster', 'lun', 'description', 'tags', name=_('Datastore')),
-        FieldSet('virtual_disks', name=_('Content')),
+        FieldSet('virtual_disks', 'proxmox_storage', name=_('Content')),
     )
 
     class Meta:
         model = Datastore
-        fields = ('name', 'type', 'cluster', 'lun', 'virtual_disks', 'description', 'owner', 'comments', 'tags')
+        fields = (
+            'name', 'type', 'cluster', 'lun', 'virtual_disks', 'proxmox_storage', 'description', 'owner', 'comments', 'tags',
+        )
 
     def clean(self):
         super().clean()
@@ -236,7 +238,7 @@ class DatastoreImportForm(PrimaryModelImportForm):
 
     class Meta:
         model = Datastore
-        fields = ('name', 'type', 'cluster', 'lun', 'description', 'owner', 'comments', 'tags')
+        fields = ('name', 'type', 'cluster', 'lun', 'proxmox_storage', 'description', 'owner', 'comments', 'tags')
 
 
 #

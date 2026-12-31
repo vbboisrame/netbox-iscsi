@@ -55,6 +55,7 @@ class DatastorePanel(panels.ObjectAttributesPanel):
     type = attrs.ChoiceAttr('type')
     cluster = attrs.RelatedObjectAttr('cluster', linkify=True)
     lun = attrs.RelatedObjectAttr('lun', linkify=True, label='LUN')
+    proxmox_storage = attrs.TextAttr('proxmox_storage')
     description = attrs.TextAttr('description')
 
 
@@ -244,10 +245,17 @@ class VirtualMachineStorageView(generic.ObjectView):
                 'size': disks.aggregate(total=Sum('size'))['total'],
                 'portals': store.lun.target.portals.count() if store.lun else 0,
             })
-        return {
-            'chains': chains,
-            'unplaced': instance.virtualdisks.filter(iscsi_datastores=None),
-        }
+        visible = {chain['datastore'].pk: chain['datastore'] for chain in chains}
+        disks = []
+        for disk in instance.virtualdisks.restrict(request.user, 'view').order_by('name'):
+            linked = [store.pk for store in disk.iscsi_datastores.all()]
+            # The Proxmox storage is only known when the Proxbox plugin is installed and has synchronized this disk
+            state = getattr(disk, 'proxbox_sync_state', None)
+            disks.append({
+                'disk': disk, 'datastore': visible.get(linked[0]) if linked else None, 'linked': bool(linked),
+                'proxmox_storage': getattr(getattr(state, 'proxbox_storage', None), 'name', None),
+            })
+        return {'chains': chains, 'disks': disks, 'proxmox': any(d['proxmox_storage'] for d in disks)}
 
 
 #
