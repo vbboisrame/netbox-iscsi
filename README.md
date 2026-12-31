@@ -13,7 +13,15 @@ Paths are not typed in. They are worked out from what NetBox already knows: IP a
 
 ![What restarting a host would cut](https://raw.githubusercontent.com/vbboisrame/netbox-iscsi/main/docs/impact.png)
 
-Requires NetBox 4.7. Available in English and French.
+Available in English and French.
+
+## Compatibility
+
+| Plugin | NetBox |
+|---|---|
+| 0.2 | 4.7 (tested with 4.7.6) |
+
+It needs no other plugin or library.
 
 ## Getting started
 
@@ -38,7 +46,10 @@ Each list can also be imported from CSV.
 
 ## Install
 
+Install the package in the virtual environment of NetBox:
+
 ```
+source /opt/netbox/venv/bin/activate
 pip install netbox-iscsi
 ```
 
@@ -48,7 +59,20 @@ Enable it in `configuration.py`:
 PLUGINS = ["netbox_iscsi"]
 ```
 
-Then run `manage.py migrate` and `manage.py collectstatic`.
+Then create its tables, collect its static files and restart NetBox:
+
+```
+cd /opt/netbox/netbox
+python3 manage.py migrate
+python3 manage.py collectstatic --no-input
+sudo systemctl restart netbox netbox-rq
+```
+
+With Docker, follow [Using NetBox Plugins](https://github.com/netbox-community/netbox-docker/wiki/Using-Netbox-Plugins).
+
+## Support
+
+Report bugs, ask questions and suggest features in the [GitHub issues](https://github.com/vbboisrame/netbox-iscsi/issues).
 
 ## License
 
