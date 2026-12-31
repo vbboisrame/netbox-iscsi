@@ -1,6 +1,7 @@
 from django.db.models import Count, Sum
 from django.utils.translation import gettext_lazy as _
 
+from dcim.models import Device
 from extras.ui.panels import CustomFieldsPanel, TagsPanel
 from netbox.ui import attrs, layout, panels
 from netbox.views import generic
@@ -10,7 +11,7 @@ from virtualization.models import VirtualDisk, VirtualMachine
 
 from . import filtersets, forms, tables
 from .models import LUN, Datastore, Initiator, Portal, Target
-from .topology import get_checks, get_paths, path_switches, serialize
+from .topology import get_checks, get_impact, get_paths, path_switches, related_luns, serialize
 
 PATH_PERMISSIONS = ('dcim.view_interface', 'dcim.view_device', 'ipam.view_ipaddress')
 
@@ -246,4 +247,32 @@ class VirtualMachineStorageView(generic.ObjectView):
         return {
             'chains': chains,
             'unplaced': instance.virtualdisks.filter(iscsi_datastores=None),
+        }
+
+
+#
+# "iSCSI impact" tab of a device
+#
+
+@register_model_view(Device, 'iscsi_impact', path='iscsi-impact')
+class DeviceImpactView(generic.ObjectView):
+    queryset = Device.objects.all()
+    template_name = 'netbox_iscsi/device_impact.html'
+    additional_permissions = ['netbox_iscsi.view_lun', *PATH_PERMISSIONS]
+    tab = ViewTab(
+        label=_('iSCSI impact'),
+        visible=lambda obj: related_luns(obj).exists(),
+        permission='netbox_iscsi.view_lun',
+        weight=2500,
+    )
+
+    def get_extra_context(self, request, instance):
+        impact = get_impact(instance, request.user)
+        return {
+            'impact': impact,
+            'lost_machines': len({m.pk for i in impact if i['status'] == 'lost' for m in i['machines']}),
+            'cut_hosts': len({h['initiator'].pk for i in impact for h in i['hosts'] if h['left'] == 0}),
+            'unknown': any(h['left'] is None for i in impact for h in i['hosts'])
+            or any(i['status'] == 'unknown' for i in impact),
+            'degraded': any(i['status'] == 'degraded' for i in impact),
         }

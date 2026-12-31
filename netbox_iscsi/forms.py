@@ -197,10 +197,15 @@ class PortalImportForm(PrimaryModelImportForm):
         queryset=IPAddress.objects.all(), to_field_name='address', label=_('IP address'),
         help_text=_('With its mask, for example 192.0.2.10/24'),
     )
+    port = forms.IntegerField(required=False, label=_('Port'), help_text=_('3260 if left out'))
 
     class Meta:
         model = Portal
         fields = ('target', 'ip_address', 'port', 'description', 'owner', 'comments', 'tags')
+
+    def clean_port(self):
+        port = self.cleaned_data['port']
+        return Portal._meta.get_field('port').default if port is None else port
 
 
 class LUNImportForm(PrimaryModelImportForm):

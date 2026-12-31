@@ -40,14 +40,19 @@
     }));
   }
 
+  // Consecutive rows that share a key are drawn as one block
+  function blocks(rows, key) {
+    const groups = [];
+    for (const row of rows) {
+      const last = groups[groups.length - 1];
+      if (last && key(last[0]) === key(row)) last.push(row); else groups.push([row]);
+    }
+    return groups;
+  }
+
   function hostBox(host) {
     const box = el('div', 'iscsi-box iscsi-host', el('div', 'iscsi-head', el('strong', '', host.name), el('small', 'text-secondary', text.initiator)));
-    const groups = [];
-    for (const row of host.rows) {
-      const last = groups[groups.length - 1];
-      if (last && last[0].nic_key === row.nic_key) last.push(row); else groups.push([row]);
-    }
-    for (const rows of groups) {
+    for (const rows of blocks(host.rows, (r) => r.nic_key)) {
       const key = rows[0].nic_key;
       box.append(el('div', 'iscsi-nic',
         toggle(key, '', el('strong', '', rows[0].nic), note(key, fill(text.paths, { n: rows.length }))),
@@ -56,7 +61,14 @@
     return box;
   }
 
-  const port = (key, name) => (key ? toggle(key, 'iscsi-port', name) : el('span', '', '–'));
+  const port = (key, name) => {
+    if (!key) return el('span', '', '–');
+    const node = toggle(key, '', name);
+    node.title = name;
+    return node;
+  };
+  const ports = (row) => el('div', 'iscsi-row iscsi-ports',
+    ...(row.switches.length ? [port(row.port_key, row.port), port(row.t_port_key, row.t_port)] : [el('span', 'text-secondary', text.no_cable)]));
 
   function switchBox(host) {
     const all = new Map(host.rows.flatMap((r) => r.switches.map((s) => [s.key, s.name])));
@@ -65,9 +77,10 @@
     const [key, name] = [...all][0] || [];
     const head = single ? toggle(key, 'iscsi-head', el('strong', '', name), note(key, paths))
       : el('div', 'iscsi-head', el('strong', '', text.switches), el('small', 'text-secondary', paths));
-    return el('div', 'iscsi-box iscsi-switch', head, ...host.rows.map((r) => el('div', 'iscsi-row iscsi-ports',
-      ...(r.switches.length ? [port(r.port_key, r.port), ...(single ? [] : r.switches.map((s) => toggle(s.key, '', s.name))), port(r.t_port_key, r.t_port)]
-        : [el('span', 'text-secondary', text.no_cable)]))));
+    if (single) return el('div', 'iscsi-box iscsi-switch', head, ...host.rows.map(ports));
+    return el('div', 'iscsi-box iscsi-switch', head, ...blocks(host.rows, (r) => r.switches.map((s) => s.key).join()).map((rows) => el('div', 'iscsi-nic',
+      el('div', 'iscsi-names', ...rows[0].switches.map((s) => toggle(s.key, '', el('strong', '', s.name)))),
+      el('div', '', ...rows.map(ports)))));
   }
 
   function targetBox(host) {
@@ -108,6 +121,7 @@
     const diagram = host.rows.length
       ? el('div', 'iscsi-diagram', hostBox(host), wires(host.rows, (r) => [r.vlan, r.speed].filter(Boolean).join(' · ')), switchBox(host), wires(host.rows, (r) => r.t_speed), targetBox(host))
       : el('div', 'text-secondary', text.empty);
+    if (diagram.querySelector('.iscsi-names')) diagram.classList.add('several');
     root.replaceChildren(picker, el('div', 'iscsi-scroll', diagram), result(counts));
     root.querySelector('.iscsi-scroll').scrollLeft = scroll;
     if (focus) root.querySelectorAll(`[data-key="${focus}"]`)[position]?.focus({ preventScroll: true });

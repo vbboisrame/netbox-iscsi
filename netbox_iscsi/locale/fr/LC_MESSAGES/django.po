@@ -296,3 +296,55 @@ msgstr "{name} : {n}/{total} chemins"
 
 msgid "Number"
 msgstr "Numéro"
+
+msgid "iSCSI impact"
+msgstr "Impact iSCSI"
+
+#, python-format
+msgid "If %(object)s restarts or fails:"
+msgstr "Si %(object)s redémarre ou tombe en panne :"
+
+msgid "Virtual machines losing their disks:"
+msgstr "Machines virtuelles qui perdent leurs disques :"
+
+msgid "Hosts cut off from their storage:"
+msgstr "Nœuds coupés de leur stockage :"
+
+msgid "Nothing is cut off, some hosts lose paths"
+msgstr "Rien n’est coupé, des nœuds perdent des chemins"
+
+msgid "No effect on iSCSI storage"
+msgstr "Aucun effet sur le stockage iSCSI"
+
+msgid "Some hosts cut off"
+msgstr "Des nœuds coupés"
+
+msgid "Fewer paths"
+msgstr "Chemins en moins"
+
+msgid "Paths left"
+msgstr "Chemins restants"
+
+msgid "Virtual machines losing their disks"
+msgstr "Machines virtuelles qui perdent leurs disques"
+
+msgid "Virtual machines to move first"
+msgstr "Machines virtuelles à déplacer avant"
+
+msgid "None documented"
+msgstr "Aucune renseignée"
+
+msgid "None documented on these hosts. Fill in the device of each virtual machine to see them here."
+msgstr "Aucune renseignée sur ces nœuds. Remplis l’équipement de chaque machine virtuelle pour les voir ici."
+
+msgid "Unknown"
+msgstr "Inconnu"
+
+msgid "3260 if left out"
+msgstr "3260 si la colonne est absente"
+
+msgid "Effect unknown, some paths are not documented"
+msgstr "Effet inconnu, des chemins ne sont pas documentés"
+
+msgid "For the hosts marked unknown, check the portals of the target and the IP addresses of the interfaces."
+msgstr "Pour les nœuds marqués « Inconnu », vérifie les portails de la cible et les adresses IP des interfaces."

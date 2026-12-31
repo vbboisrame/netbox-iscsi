@@ -10,7 +10,7 @@ from users.models import ObjectPermission, User
 from virtualization.models import Cluster, ClusterType, VirtualDisk, VirtualMachine
 
 from ..models import LUN, Datastore, Initiator, Portal, Target
-from ..topology import get_checks, get_paths, serialize
+from ..topology import get_checks, get_impact, get_paths, related_luns, serialize
 
 MODELS = {'target': Target, 'portal': Portal, 'lun': LUN, 'initiator': Initiator, 'datastore': Datastore}
 
@@ -131,6 +131,88 @@ class TopologyTest(PluginTestCase):
     def test_no_initiator(self):
         self.initiator.luns.clear()
         self.assertEqual(self.checks(), {'No path': 'bad'})
+
+
+class ImpactTest(PluginTestCase):
+    def impact(self, device):
+        return [(i['status'], [h['left'] for h in i['hosts']], [m.name for m in i['machines']])
+                for i in get_impact(device)]
+
+    def add_host(self):
+        """
+        A second host on the same VLANs, wired to its own ports of the switch.
+        """
+        host = Device.objects.create(name='host2', **self.device_kwargs)
+        for n, vlan in enumerate(self.vlans):
+            nic = self.interface(host, f'nic{n}', mode='access', untagged_vlan=vlan)
+            self.cable(nic, self.interface(self.switch, f'ether2{n}', mode='access', untagged_vlan=vlan))
+            IPAddress.objects.create(address=f'192.0.{vlan.vid}.12/24', assigned_object=nic)
+        initiator = Initiator.objects.create(iqn='iqn.1993-08.org.example:host2', device=host)
+        initiator.luns.add(self.lun)
+        return host
+
+    def test_switch_and_array(self):
+        self.assertEqual(self.impact(self.switch), [('lost', [0], ['vm'])])
+        self.assertEqual(self.impact(self.array), [('lost', [0], ['vm'])])
+
+    def test_one_of_two_switches(self):
+        other = Device.objects.create(name='switch2', **self.device_kwargs)
+        for port in (self.host_ports[1], self.array_ports[1]):
+            Interface.objects.filter(pk=port.pk).update(device=other)
+        self.assertEqual(self.impact(other), [('degraded', [1], [])])
+
+    def test_one_of_two_hosts(self):
+        self.add_host()
+        self.assertEqual(self.impact(self.host), [('partial', [0, 2], [])])
+        VirtualMachine.objects.filter(pk=self.vm.pk).update(device=self.host)
+        self.assertEqual(self.impact(self.host), [('partial', [0, 2], ['vm'])])
+
+    def test_undocumented_paths(self):
+        Portal.objects.all().delete()
+        self.assertEqual(self.impact(self.switch), [('unknown', [None], [])])
+        self.assertEqual(self.impact(self.array), [('lost', [0], ['vm'])])
+        self.client.force_login(self.admin)
+        response = self.client.get(
+            reverse('dcim:device_iscsi_impact', args=[self.switch.pk]), headers={'accept-language': 'en'},
+        )
+        self.assertContains(response, 'Effect unknown')
+        self.assertNotContains(response, 'No effect')
+
+    def test_unrelated_device(self):
+        other = Device.objects.create(name='other', **self.device_kwargs)
+        self.assertFalse(related_luns(other).exists())
+        self.assertEqual(self.impact(other), [])
+
+    def test_tab(self):
+        self.client.force_login(self.admin)
+        for device in (self.host, self.switch, self.array):
+            url = reverse('dcim:device_iscsi_impact', args=[device.pk])
+            self.assertContains(self.client.get(url), 'lun0')
+            self.assertContains(self.client.get(device.get_absolute_url()), url)
+        other = Device.objects.create(name='other', **self.device_kwargs)
+        self.assertNotContains(self.client.get(other.get_absolute_url()), 'iscsi-impact')
+
+
+class ImportTest(PluginTestCase):
+    def load(self, name, data):
+        self.client.force_login(self.admin)
+        before = MODELS[name].objects.count()
+        response = self.client.post(reverse(f'plugins:netbox_iscsi:{name}_bulk_import'), {
+            'data': data, 'format': 'csv', 'csv_delimiter': ',',
+        })
+        self.assertEqual(MODELS[name].objects.count(), before + 1, response.content.decode()[-3000:] if response.content else '')
+
+    def test_csv(self):
+        IPAddress.objects.create(address='192.0.20.2/24', assigned_object=self.array.interfaces.first())
+        self.load('target', 'name,iqn,device\nt2,iqn.2005-10.org.example:t2,array')
+        self.load('portal', 'target,ip_address,port\nt2,192.0.20.2/24,3260')
+        Portal.objects.filter(target__name='t2').delete()
+        self.load('portal', 'target,ip_address\nt2,192.0.20.2/24')
+        self.assertEqual(Portal.objects.get(target__name='t2').port, 3260)
+        self.load('lun', 'target,name,number,size\nt2,lun5,5,2048')
+        self.load('initiator', 'iqn,virtual_machine,luns\niqn.1993-08.org.example:vm,vm,"lun0,lun5"')
+        self.load('datastore', 'name,type,cluster,lun\nstore2,vmfs,cluster,lun5')
+        self.assertEqual(Initiator.objects.get(virtual_machine=self.vm).luns.count(), 2)
 
 
 class ValidationTest(PluginTestCase):

@@ -4,10 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "netbox-iscsi"
-version = "0.1.1"
+version = "0.2.0"
 description = "Document iSCSI multipath (MPIO) storage in NetBox"
 readme = "README.md"
 requires-python = ">=3.12"
+license = "Apache-2.0"
+license-files = ["LICENSE"]
+keywords = ["netbox", "netbox-plugin", "iscsi", "multipath", "mpio", "storage"]
+
+[project.urls]
+Homepage = "https://github.com/vbboisrame/netbox-iscsi"
+Issues = "https://github.com/vbboisrame/netbox-iscsi/issues"
 
 [tool.setuptools.packages.find]
 include = ["netbox_iscsi*"]

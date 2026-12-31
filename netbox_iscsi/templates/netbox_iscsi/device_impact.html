@@ -1,0 +1,54 @@
+{% extends 'generic/object.html' %}
+{% load i18n helpers %}
+
+{% block content %}
+<div class="card mb-3">
+  <div class="card-body">
+    <div class="text-secondary">{% blocktrans %}If {{ object }} restarts or fails:{% endblocktrans %}</div>
+    <div class="fs-2 fw-bold {% if lost_machines %}text-danger{% endif %}">
+      {% if lost_machines %}{% trans "Virtual machines losing their disks:" %} {{ lost_machines }}
+      {% elif cut_hosts %}{% trans "Hosts cut off from their storage:" %} {{ cut_hosts }}
+      {% elif unknown %}{% trans "Effect unknown, some paths are not documented" %}
+      {% elif degraded %}{% trans "Nothing is cut off, some hosts lose paths" %}
+      {% else %}{% trans "No effect on iSCSI storage" %}{% endif %}
+    </div>
+    {% if unknown %}<div class="text-secondary">{% trans "For the hosts marked unknown, check the portals of the target and the IP addresses of the interfaces." %}</div>{% endif %}
+  </div>
+</div>
+{% for item in impact %}
+  <div class="card mb-3">
+    <h2 class="card-header">
+      <span>LUN {{ item.lun|linkify }}</span>
+      <span class="card-actions">
+        {% if item.status == 'lost' %}<span class="badge text-bg-danger">{% trans "No path left" %}</span>
+        {% elif item.status == 'partial' %}<span class="badge text-bg-warning">{% trans "Some hosts cut off" %}</span>
+        {% elif item.status == 'unknown' %}<span class="badge text-bg-secondary">{% trans "Unknown" %}</span>
+        {% else %}<span class="badge text-bg-info">{% trans "Fewer paths" %}</span>{% endif %}
+      </span>
+    </h2>
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead><tr><th class="w-50">{% trans "Host" %}</th><th>{% trans "Paths left" %}</th></tr></thead>
+        <tbody>
+          {% for host in item.hosts %}
+            <tr>
+              <td>{{ host.initiator|linkify }}</td>
+              {% if host.left is None %}<td class="text-secondary">{% trans "Unknown" %}</td>
+              {% else %}<td class="{% if host.left == 0 %}text-danger fw-bold{% endif %}">{{ host.left }} / {{ host.total }}</td>{% endif %}
+            </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% if item.status == 'lost' or item.status == 'partial' %}
+      <div class="card-body border-top">
+        <div class="text-secondary">
+          {% if item.status == 'lost' %}{% trans "Virtual machines losing their disks" %}{% else %}{% trans "Virtual machines to move first" %}{% endif %}
+        </div>
+        {% for machine in item.machines %}{{ machine|linkify }}{% if not forloop.last %}, {% endif %}
+        {% empty %}{% if item.status == 'lost' %}{% trans "None documented" %}{% else %}{% trans "None documented on these hosts. Fill in the device of each virtual machine to see them here." %}{% endif %}{% endfor %}
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}
+{% endblock %}

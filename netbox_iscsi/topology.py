@@ -3,11 +3,16 @@ Work out the iSCSI paths of a LUN from the addresses, interfaces, VLANs and cabl
 """
 import re
 
+from django.contrib.contenttypes.models import ContentType
 from django.db.models import Q
 from django.utils.translation import gettext as _
 
-from dcim.models import Interface
+from dcim.models import CablePath, Interface
+from dcim.utils import decompile_path_node
 from ipam.models import IPAddress
+from virtualization.models import VirtualMachine
+
+from .models import LUN
 
 MAX_DEPTH = 8
 
@@ -231,3 +236,84 @@ def serialize(lun, hosts, machines):
             'empty': _('No path found for this host.'),
         },
     }
+
+
+#
+# Impact of a device going down
+#
+
+def connected_devices(device):
+    """
+    IDs of the devices at the far end of the cables of a device, patch panels included. Read straight from the stored
+    cable paths: this runs on every device page, to decide whether the tab is shown.
+    """
+    paths = CablePath.objects.filter(
+        pk__in=Interface.objects.filter(device=device, _path__isnull=False).values('_path')
+    ).values_list('path', flat=True)
+    interface_type = ContentType.objects.get_for_model(Interface).pk
+    ends = set()
+    for path in paths:
+        for node in (path[-1] if path else []):
+            type_id, object_id = decompile_path_node(node)
+            if type_id == interface_type:
+                ends.add(object_id)
+    return set(Interface.objects.filter(pk__in=ends).values_list('device_id', flat=True)) - {device.pk}
+
+
+def related_luns(device):
+    """
+    LUNs a device may take part in: as the array, as a host, or as a switch wired to either.
+    """
+    devices = connected_devices(device) | {device.pk}
+    return LUN.objects.filter(Q(target__device__in=devices) | Q(initiators__device__in=devices)).distinct()
+
+
+def uses(path, initiator, lun, device):
+    return device in (initiator.device, lun.target.device) or device in path_switches(path)
+
+
+def get_impact(device, user=None):
+    """
+    What happens to each LUN while a device is down. Status of a LUN:
+      lost      no host reaches it any more
+      partial   some hosts are cut off, others still reach it
+      degraded  every host still reaches it, with fewer paths
+      unknown   some hosts have no documented path, so nothing can be said about them
+    LUNs that lose nothing are left out. A host has `left` set to None when its paths are unknown.
+    """
+    def visible(queryset):
+        return queryset.restrict(user, 'view') if user else queryset
+
+    result = []
+    for lun in visible(related_luns(device)).select_related('target__device', 'target__virtual_machine'):
+        is_array = lun.target.device == device
+        hosts = []
+        for host in get_paths(lun, user):
+            total = len(host['paths'])
+            if is_array or host['initiator'].device == device:
+                left = 0
+            elif total:
+                left = total - sum(uses(p, host['initiator'], lun, device) for p in host['paths'])
+            else:
+                left = None
+            hosts.append({'initiator': host['initiator'], 'total': total, 'left': left})
+        cut_off = [h for h in hosts if h['left'] == 0]
+        if is_array or (hosts and len(cut_off) == len(hosts)):
+            status = 'lost'
+        elif cut_off:
+            status = 'partial'
+        elif any(h['left'] is not None and h['left'] < h['total'] for h in hosts):
+            status = 'degraded'
+        elif not hosts or any(h['left'] is None for h in hosts):
+            status = 'unknown'
+        else:
+            continue
+        machines = visible(VirtualMachine.objects.filter(virtualdisks__iscsi_datastores__lun=lun)).distinct()
+        if status == 'partial':
+            # Only the machines documented as running on a host that is cut off
+            machines = machines.filter(device__in=[h['initiator'].device_id for h in cut_off])
+        elif status != 'lost':
+            machines = machines.none()
+        result.append({'lun': lun, 'hosts': hosts, 'status': status, 'machines': list(machines.order_by('name'))})
+    order = ('lost', 'partial', 'degraded', 'unknown')
+    return sorted(result, key=lambda r: order.index(r['status']))

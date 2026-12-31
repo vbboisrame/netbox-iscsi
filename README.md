@@ -6,24 +6,50 @@ Paths are not typed in. They are worked out from what NetBox already knows: IP a
 
 - **LUN page**: every path from each initiator to the target, with the switch ports in between. Click a NIC, a switch or one of its ports, a portal or the target to see what its failure would cut.
 - **Checks**: single switch, single NIC, VLAN or MTU mismatch, missing cable.
+- **Device page**: an *iSCSI impact* tab on hosts, switches and arrays, showing which LUNs, hosts and virtual machines are affected if it restarts or fails.
 - **Virtual machine page**: a *Storage* tab showing which datastore, LUN and target hold its disks.
 
-Requires NetBox 4.7.
+![A LUN reached through two switches, one of them down](docs/lun.png)
+
+![What restarting a host would cut](docs/impact.png)
+
+Requires NetBox 4.7. Available in English and French.
+
+## Getting started
+
+1. Document the interfaces, IP addresses, VLANs and cables of your storage network in NetBox, as usual.
+2. Create the target, then its portals (IP address and port) and its LUNs.
+3. Create one initiator per host and give it access to the LUNs.
+4. Create the datastore on its LUN and pick the virtual disks it holds.
+
+Each list can also be imported from CSV.
+
+## Related plugin
+
+[netbox-storage-plugin](https://github.com/viroge/netbox-storage) documents storage pools, LUNs, datastores and VMDKs. This plugin focuses on the iSCSI side: targets, portals, initiators, the network paths between them and what a failure cuts.
 
 ## Limits
 
 - Everything is documentation: the plugin never talks to the hosts or to the storage array.
 - Between a host and the array, only the first switch on each side is shown.
 - A datastore sits on one LUN at most.
+- To list the virtual machines to move before restarting a host, fill in the device of each virtual machine.
+- REST API only: the objects are not available in GraphQL yet.
 
 ## Install
 
 ```
-pip install netbox-iscsi
+pip install git+https://github.com/vbboisrame/netbox-iscsi.git
 ```
+
+The package is not on PyPI yet. Enable it in `configuration.py`:
 
 ```python
 PLUGINS = ["netbox_iscsi"]
 ```
 
 Then run `manage.py migrate` and `manage.py collectstatic`.
+
+## License
+
+[Apache 2.0](LICENSE)

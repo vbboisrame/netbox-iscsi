@@ -1,12 +1,12 @@
-{% load i18n static %}
+{% load i18n netbox_iscsi %}
 {% if paths %}
 <div class="card">
   <h2 class="card-header">{% trans "Paths to this LUN" %}</h2>
   {% if paths.hosts %}
-    <link rel="stylesheet" href="{% static 'netbox_iscsi/paths.css' %}?v=0.1.1">
+    <link rel="stylesheet" href="{% versioned_static 'netbox_iscsi/paths.css' %}">
     {{ paths|json_script:"iscsi-paths-data" }}
     <div id="iscsi-paths" class="iscsi-paths"></div>
-    <script src="{% static 'netbox_iscsi/paths.js' %}?v=0.1.1"></script>
+    <script src="{% versioned_static 'netbox_iscsi/paths.js' %}"></script>
   {% else %}
     <div class="card-body text-secondary">{% trans "No initiator has access to this LUN yet." %}</div>
   {% endif %}
