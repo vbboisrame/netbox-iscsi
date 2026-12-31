@@ -9,9 +9,9 @@ Paths are not typed in. They are worked out from what NetBox already knows: IP a
 - **Device page**: an *iSCSI impact* tab on hosts, switches and arrays, showing which LUNs, hosts and virtual machines are affected if it restarts or fails.
 - **Virtual machine page**: a *Storage* tab showing which datastore, LUN and target hold its disks.
 
-![A LUN reached through two switches, one of them down](docs/lun.png)
+![A LUN reached through two switches, one of them down](https://raw.githubusercontent.com/vbboisrame/netbox-iscsi/main/docs/lun.png)
 
-![What restarting a host would cut](docs/impact.png)
+![What restarting a host would cut](https://raw.githubusercontent.com/vbboisrame/netbox-iscsi/main/docs/impact.png)
 
 Requires NetBox 4.7. Available in English and French.
 
@@ -39,10 +39,10 @@ Each list can also be imported from CSV.
 ## Install
 
 ```
-pip install git+https://github.com/vbboisrame/netbox-iscsi.git
+pip install netbox-iscsi
 ```
 
-The package is not on PyPI yet. Enable it in `configuration.py`:
+Enable it in `configuration.py`:
 
 ```python
 PLUGINS = ["netbox_iscsi"]
@@ -52,4 +52,4 @@ Then run `manage.py migrate` and `manage.py collectstatic`.
 
 ## License
 
-[Apache 2.0](LICENSE)
+[Apache 2.0](https://github.com/vbboisrame/netbox-iscsi/blob/main/LICENSE)
